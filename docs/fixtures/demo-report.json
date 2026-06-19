@@ -1,0 +1,153 @@
+{
+  "id": "readme-demo",
+  "label": "Webhook Worker",
+  "source": "sample:api-service",
+  "archetype": "Automation / Integration",
+  "summary": "Fastify webhook worker with BullMQ — README undersells failure handling.",
+  "analyzedAt": "2026-06-19T12:00:00.000Z",
+  "result": {
+    "ok": true,
+    "source": "sample:api-service",
+    "scan": {
+      "filesIndexed": 42,
+      "filesRead": 18,
+      "stack": ["BullMQ", "Express", "Fastify", "Node / npm", "Redis"],
+      "scanNotes": "README-first scan",
+      "indexedPaths": ["README.md", "package.json", "src/server.js", "src/handlers/stripe.js"],
+      "structuredHints": {
+        "packageScripts": { "dev": "node src/server.js", "start": "node src/server.js" },
+        "dependencies": ["BullMQ", "Fastify", "Redis"],
+        "envVars": ["REDIS_URL", "STRIPE_WEBHOOK_SECRET", "SHOPIFY_WEBHOOK_SECRET"],
+        "routes": ["POST /webhooks/stripe", "POST /webhooks/shopify", "GET /health"],
+        "prismaModels": [],
+        "agentNodes": [],
+        "runReadiness": {
+          "hasReadme": true,
+          "hasEnvExample": true,
+          "hasTests": false,
+          "hasDockerfile": false,
+          "hasCiConfig": false,
+          "hasLockfile": true
+        },
+        "readmeVsCodeGaps": ["README omits retry policy", "No idempotency docs for webhooks"]
+      },
+      "fileSnippets": [
+        { "relPath": "README.md", "content": "# Webhook Worker\n\nProcesses Stripe and Shopify webhooks via BullMQ." },
+        { "relPath": "src/server.js", "content": "fastify.post('/webhooks/stripe', stripeHandler)" }
+      ]
+    },
+    "archetype": {
+      "archetype": "Automation / Integration",
+      "confidence": "high",
+      "signals": ["Webhook/worker automation patterns"],
+      "analysisHints": ["Trace triggers from routes"]
+    },
+    "report": {
+      "projectArchetype": "Automation / Integration",
+      "maturitySignal": "MVP",
+      "confidenceSummary": "High confidence from package.json, routes, and handler files.",
+      "readmeVsReality": "README describes a simple webhook receiver, but code adds BullMQ queues and partial Shopify support not mentioned in setup steps.",
+      "projectSummary": {
+        "nameGuess": "Webhook Worker",
+        "plainEnglishSummary": "A background service that ingests Stripe and Shopify webhooks, queues work in Redis, and processes events asynchronously. Built for ops teams inheriting an integration without docs.",
+        "targetUsers": ["Platform engineers", "Integration maintainers"],
+        "problemSolved": "Reliably ingests third-party webhooks without blocking the HTTP response.",
+        "mainWorkflow": "Webhook POST → validate signature → enqueue job → worker processes side effects."
+      },
+      "stackAnalysis": {
+        "frontend": [],
+        "backend": ["Fastify", "Node.js"],
+        "database": [],
+        "auth": [],
+        "aiServices": [],
+        "otherTools": ["BullMQ", "Redis", "Stripe", "Shopify"],
+        "whyThisStack": "Fastify for low-latency ingress; BullMQ for retries and backpressure.",
+        "maturitySignal": "prototype-leaning-MVP"
+      },
+      "architecture": {
+        "folderMap": [
+          { "path": "src/", "purpose": "HTTP server and webhook handlers" },
+          { "path": "src/handlers/", "purpose": "Stripe/Shopify event logic" }
+        ],
+        "importantFiles": [
+          { "path": "src/server.js", "why": "Entry point and route registration" }
+        ],
+        "dataFlow": "HTTP webhook → handler validates → Redis queue → worker executes business logic.",
+        "externalServices": ["Stripe", "Shopify", "Redis"]
+      },
+      "features": {
+        "coreFeatures": [
+          "Stripe webhook ingestion",
+          "Shopify webhook ingestion",
+          "Background job processing"
+        ],
+        "userJourneys": [
+          "Ops deploys service → configures env → sends test webhook → verifies queue consumption"
+        ],
+        "completeVsIncomplete": "Core ingest path exists; retry/idempotency documentation and tests are missing."
+      },
+      "businessAnalysis": {
+        "likelyICP": "SaaS teams with payment + commerce integrations",
+        "valueProposition": "Keeps webhook handling off the main app process",
+        "category": "Integration infrastructure",
+        "businessModel": "Internal tool / infra component",
+        "differentiation": "Dual Stripe + Shopify in one worker",
+        "risks": ["Undocumented failure modes"]
+      },
+      "risksAndGaps": [
+        "No tests for webhook signature verification",
+        "Retry and dead-letter behavior undocumented",
+        "README silent on Shopify setup"
+      ],
+      "onboardingGuide": {
+        "readFirst": ["README.md", "src/server.js", ".env.example"],
+        "tenMinuteUnderstanding": "Start at server.js routes, then handlers, then queue worker.",
+        "questionsForBuilder": [
+          "What happens when Redis is down?",
+          "Are webhook events idempotent?"
+        ],
+        "nextSteps": ["Run locally with Redis", "Send Stripe CLI test event"]
+      },
+      "roleViews": {
+        "productManager": {
+          "problem": "Integrations fail silently",
+          "users": "Internal ops",
+          "workflows": ["Webhook ingest"],
+          "featureLogic": "Queue-backed processing",
+          "risks": ["Missing observability"],
+          "roadmapQuestions": ["Do we need a dashboard?"]
+        },
+        "developer": {
+          "stack": ["Fastify", "BullMQ"],
+          "architecture": "Single service with queue workers",
+          "keyFiles": ["src/server.js"],
+          "setupAssumptions": "Redis required",
+          "technicalDebt": ["No tests", "Sparse error handling"],
+          "startHere": ["README.md", "src/server.js"]
+        },
+        "designer": {
+          "likelyScreens": [],
+          "uxStructure": "No UI — API only",
+          "userJourney": "N/A",
+          "missingStates": [],
+          "interactionRisks": []
+        },
+        "founder": {
+          "icp": "B2B SaaS with payments",
+          "valueProposition": "Webhook reliability",
+          "category": "Infrastructure",
+          "monetization": "N/A — internal",
+          "differentiation": "Multi-provider webhooks",
+          "strategicRisks": ["Undocumented ops burden"]
+        }
+      },
+      "evidence": [
+        {
+          "claim": "Stripe webhook route registered",
+          "files": ["src/server.js"],
+          "confidence": "high"
+        }
+      ]
+    }
+  }
+}

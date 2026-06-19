@@ -1,0 +1,28 @@
+{
+  "name": "project-explainer",
+  "private": false,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev -p 3456",
+    "dev:clean": "rm -rf .next && next dev -p 3456",
+    "prebuild": "node scripts/guard-no-dev.js",
+    "build": "next build",
+    "start": "next start -p 3456",
+    "screenshots": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "framer-motion": "^12.40.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.61.0",
+    "typescript": "^5.7.2"
+  }
+}
